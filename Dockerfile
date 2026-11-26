@@ -1,5 +1,22 @@
-FROM eclipse-temurin:21-jdk
+
+# Etapa 1: Compilar el proyecto con Maven y Java 21
+FROM maven:3.9-eclipse-temurin-21 AS build
+
 WORKDIR /app
-COPY target/sistema-inventario-tecnologico-0.0.1-SNAPSHOT.jar app.jar
+
+COPY pom.xml .
+COPY src ./src
+
+RUN mvn clean package -DskipTests
+
+# Etapa 2: Ejecutar la aplicación
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+COPY --from=build /app/target/sistema-inventario-tecnologico-0.0.1-SNAPSHOT.jar app.jar
+
 EXPOSE 8080
-ENTRYPOINT ["java","-jar","app.jar"]
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
